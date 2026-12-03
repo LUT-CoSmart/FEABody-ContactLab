@@ -1,4 +1,9 @@
 function dsigma = NormalStressDerivative_Im(E,nu,U,X,xi,eta,Normal,StressFunction)
+    
+    if isa(U,'casadi.SX')      % CasADi: complex step impossible -> real finite differences
+        dsigma = NormalStressDerivative(E,nu,U,X,xi,eta,Normal,StressFunction);
+        return
+    end
 
     % test the idea of imagery things
     %% TODO: make it automatic as well

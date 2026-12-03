@@ -1,7 +1,7 @@
 function [Fc,lambda_trial] = AugmentedNitscheContactForce(ContactBody,TargetBody,approach)
     ContactPointfunc = approach.ContactPointfunc;
-    Fcont = zeros(ContactBody.nx,1);
-    Ftarg = zeros(TargetBody.nx,1);
+    Fcont = ZerosLike(ContactBody.nx, ContactBody.u);
+    Ftarg = ZerosLike(TargetBody.nx, TargetBody.u);
     theta = approach.theta;
     [ContactPoints,ContactPointsElements,ContactAreas] = ContactPointfunc(ContactBody);
     numberOfPoints = size(ContactPoints,1);
@@ -58,8 +58,8 @@ function [Fc,lambda_trial] = AugmentedNitscheContactForce(ContactBody,TargetBody
         Fcont_loc =  pressure*(Nm_cont.'*Normal_cont) - theta*gamma*stressMismatch*dsigma_cont;       
         Ftarg_loc =  pressure*(Nm_targ.'*Normal_targ) - theta*gamma*stressMismatch*dsigma_targ;
 
-        lambda_trial(i) = stressMismatch;   % next mu = pressure + sigma_nn  ->  at convergence gap = 0 on contact points
-
+        lambda_trial(i) = NumericValue(stressMismatch);   % next mu = pressure + sigma_nn  ->  at convergence gap = 0 on contact points   % next mu = pressure + sigma_nn  ->  at convergence gap = 0 on contact points
+        
         % Redistribution over the nodes
         DOFpositions_cont = ContactBody.xloc(element_cont,:);
         DOFpositions_targ = TargetBody.xloc(element_targ,:);

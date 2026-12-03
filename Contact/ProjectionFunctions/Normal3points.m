@@ -10,10 +10,14 @@ function normal = Normal3points(central,left,right)
     to_center = central-right;
     
     % Test which normal points away from the center
-    if dot(n_vec1, to_center) < 0
+    if dot(NumericValue(n_vec1), NumericValue(to_center)) < 0
         normal = n_vec1; % n1 points to the opposite side
     else
         normal = n_vec2; % n2 points to the opposite side
     end
     
     normal = normal' / norm(normal); % normalization
+
+
+
+    

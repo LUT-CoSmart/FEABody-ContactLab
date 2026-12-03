@@ -114,7 +114,9 @@ if ~SWEEP
 else
     approach.theta = theta;
 end
-
+if ~exist('OuterLoopTolerance','var')   % outer (lambda) loop tolerance; the sweep may set it apart from the Newton tol
+    OuterLoopTolerance = tol;
+end
 %#################### Processing ######################
 total_steps = 0;
 titertot=0;
@@ -167,8 +169,10 @@ for ii = 1:steps
                     end
 
                 end
+
                 if ~conv % remember it , for paper checking
                     failed = true;
+                    fprintf(2,'Newton did not converge in %d iterations: step %d, pass %d\n', imax, ii, approach.lambda.step);
                     break;
                 end
                 if any(approach.Name == ["Augumented Lagrange", "penalty-Nitsche", ...
@@ -176,7 +180,16 @@ for ii = 1:steps
 
                     lambda_old = approach.lambda.meaning;
                     [~,lambda_next] = approach.AimFunction(Body1,Body2,approach);
-                    approach.lambda.converge = norm(lambda_next-lambda_old)/ max(1,norm(lambda_next)) < tol;
+                    % approach.lambda.converge = norm(lambda_next-lambda_old)/ max(1,norm(lambda_next)) < tol;
+                    approach.lambda.converge = norm(lambda_next-lambda_old)/ max(1,norm(lambda_next)) < OuterLoopTolerance;
+                    [~, MaxPenetrationNow] = Gapfunc(Body1,Body2);
+                    fprintf('step %d, pass %d: relative change of lambda = %.3e, max penetration / h = %.3e\n', ii, approach.lambda.step, norm(lambda_next-lambda_old)/max(1,norm(lambda_next)), MaxPenetrationNow/approach.h);
+                    
+                    [LargestLambdaChange, PointOfLargestChange] = max(abs(lambda_next - lambda_old));
+                    fprintf('step %d, pass %d: relative change of lambda = %.3e, max penetration / h = %.3e, active points = %d, largest change at point %d (dlambda = %.3e, lambda = %.3e)\n', ...
+                            ii, approach.lambda.step, norm(lambda_next-lambda_old)/max(1,norm(lambda_next)), MaxPenetrationNow/approach.h, ...
+                            nnz(lambda_next > 0), PointOfLargestChange, LargestLambdaChange, lambda_next(PointOfLargestChange));
+
                     approach.lambda.meaning = lambda_next;
 
                 else

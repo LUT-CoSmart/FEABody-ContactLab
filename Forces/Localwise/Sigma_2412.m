@@ -11,7 +11,7 @@ function Sigma = Sigma_2412(E,nu,U,X,xi,eta,StressFunction) % stress recover,
     % Gauss point 1
     S1 = StressFunction(E,nu,U,X,gm,gm);
     F1 = F_2412(U,X,gm,gm);
-    C1 = 1/det(F1) * F1 * S1 * F1.'; % . in vcase of the usage of Im_ based jacobian
+    C1 = 1/det(F1) * F1 * S1 * F1.'; % . in case of the usage of Im_ based jacobian
     
     % Gauss point 2
     S2 = StressFunction(E,nu,U,X,gp,gm);
@@ -38,17 +38,13 @@ function Sigma = Sigma_2412(E,nu,U,X,xi,eta,StressFunction) % stress recover,
     N3 = Nm(1,5);
     N4 = Nm(1,7);
 
-    Sigma = zeros(2);
-
-    Sigma(1,1) = N1*C1(1,1) + N2*C2(1,1) + N3*C3(1,1) + N4*C4(1,1);
-    Sigma(2,2) = N1*C1(2,2) + N2*C2(2,2) + N3*C3(2,2) + N4*C4(2,2);
+    Sigma11 = N1*C1(1,1) + N2*C2(1,1) + N3*C3(1,1) + N4*C4(1,1);
+    Sigma22 = N1*C1(2,2) + N2*C2(2,2) + N3*C3(2,2) + N4*C4(2,2);
 
     Scenter = StressFunction(E,nu,U,X,gp1,gp1);
     Fcenter = F_2412(U,X,gp1,gp1);
 
     Ccenter = 1/det(Fcenter) * Fcenter * Scenter * Fcenter.';
 
-    Sigma(1,2) = Ccenter(1,2);
-    Sigma(2,1) = Ccenter(2,1);
-
+    Sigma = [Sigma11, Ccenter(1,2); Ccenter(2,1), Sigma22];
 end

@@ -6,11 +6,18 @@ function [approach,backtrack] = ApproachSettings(approachBasis,approachSubtype,C
     else    
         backtrack.meaning = backtrackTrue;% staring back track for the best solution to find an equlibrium
     end
+
+    if nargin < 12      % no theta given: skew-symmetric Nitsche
+        theta = -1;
+    end
+    approach.theta = theta;
+
     approach.lambda.meaning = [];
     approach.lambda.imax = 1; % activation maximal iterations for augumemted algorithms 
     approach.perturbation = Perturbation;
     approach.ContactPointfunc = ContactPointfunc;
     approach.numberOfPoints = PointsofInterest.n;
+
     if approachSubtype == "Augumented Lagrange" || approachSubtype == "penalty-Nitsche" || approachSubtype == "Augumented Nitsche" ...
        || approachSubtype == "penalty-Nitsche-jump"     
         [InitialContactPoints,~] = ContactPointfunc(ContactBody);
@@ -91,3 +98,10 @@ function [approach,backtrack] = ApproachSettings(approachBasis,approachSubtype,C
     % for post process
     approach.alpha = alpha;                      
     approach.h     = h;                       
+    
+    % CasADi handler: 
+    if Perturbation == "casadi"
+        import casadi.*
+        approach.CasadiJacobian = @(Body1,Body2,approach) CasadiJacobian(Body1,Body2, ...
+                                      @(Body1,Body2) approach.AimFunction(Body1,Body2,approach));
+    end

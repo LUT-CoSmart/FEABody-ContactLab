@@ -1,7 +1,7 @@
 function [Fc,pn_trial,maxPenetration] = PenaltyNitscheContactForce(ContactBody,TargetBody,approach)
     ContactPointfunc = approach.ContactPointfunc;
-    Fcont = zeros(ContactBody.nx,1);
-    Ftarg = zeros(TargetBody.nx,1);
+    Fcont = ZerosLike(ContactBody.nx, ContactBody.u);
+    Ftarg = ZerosLike(TargetBody.nx, TargetBody.u);
     theta = approach.theta;
     [ContactPoints,ContactPointsElements,ContactAreas] = ContactPointfunc(ContactBody); 
     numberOfPoints = size(ContactPoints,1); 
@@ -57,9 +57,9 @@ function [Fc,pn_trial,maxPenetration] = PenaltyNitscheContactForce(ContactBody,T
         maxPenetration = max(maxPenetration, penetration);
         
 
-        if penetration > gapTolerance
-            pn_target_gap = pn_old(i)*penetration/gapTolerance;
-            pn_target_sigma = max(0, -sigma_nn)/gapTolerance;        
+        if NumericValue(penetration) > gapTolerance
+            pn_target_gap = pn_old(i)*NumericValue(penetration)/gapTolerance;
+            pn_target_sigma = max(0, -NumericValue(sigma_nn))/gapTolerance;       
             pn_target = max(pn_target_gap, pn_target_sigma);        
             pn_trial(i) = min(10*pn_old(i), max(pn_old(i), pn_target));
         end

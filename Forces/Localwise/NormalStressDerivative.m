@@ -7,7 +7,7 @@ function dsigma = NormalStressDerivative(E,nu,U,X,xi,eta,Normal,StressFunction)
     Sigma_0 = Sigma_2412(E,nu,U,X,xi,eta,StressFunction);   
     sigmaNN_0 = Normal.'*Sigma_0*Normal;
 
-    dsigma = zeros(8,1);
+    dsigma = ZerosLike(8, U);
     I_vec = zeros(8,1);
 
     for j = 1:8

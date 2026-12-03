@@ -27,7 +27,7 @@ function [count,ContactGeometry, TargetGeometry, Gap, Normal] = Projection(Conta
         nloc_targ = TargetBody.nloc;
         
         % Checking the condition of the penalty approach
-        if Outcome.Gap < 0 % we have meaningful results after the search         
+        if NumericValue(Outcome.Gap) < 0 % we have meaningful results after the search < 0 % we have meaningful results after the search         
             % negative because after penetration direction is from contact point
             % to its projection, which is an opposite to the outwards normal
             

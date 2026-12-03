@@ -5,6 +5,7 @@ if ~exist('SWEEP','var')|| ~SWEEP % we have apper file to deal with
 else
     clear Body1 Body2 approach backtrack Result Assemblance BestStep Contact
 end
+%% 
 
 format long;
 addpath(genpath(pwd));
@@ -113,7 +114,7 @@ PointsofInterest.n = 1; % number of points per segment (Gauss & LinSpace points)
 % ==============================================================================================================
 
 [ContactPointfunc, Gapfunc, GapfuncPairs]  = ContactPointSetting(PointsofInterest,approachBasis);
-Perturbation = "automatic"; % Options: "automatic", "incremental"
+Perturbation = "casadi"; % Options: automatic, incremental, casadi
 
 [approach,backtrack] = ApproachSettings(approachBasis,approachSubtype,ContactPointfunc,...
                        GapfuncPairs,Perturbation,PointsofInterest,Body1,Body2,alpha,PenetrationTol);
@@ -121,7 +122,10 @@ if ~SWEEP
     approach.theta = -1;
 else
     approach.theta = theta;
-end    
+end  
+if ~exist('OuterLoopTolerance','var')   % outer (lambda) loop tolerance; the sweep may set it apart from the Newton tol
+    OuterLoopTolerance = tol;
+end
 %#################### Processing ######################
 
 total_steps = 0;
@@ -130,7 +134,6 @@ Niter = 0;
 failed = false;
 
 for ii = 1:steps
-
 
         approach.lambda.step = 0;
         approach.lambda.converge = false;  
@@ -179,17 +182,17 @@ for ii = 1:steps
                     failed = true; 
                     break; 
                 end  
-                if  approachSubtype == "Augumented Lagrange" || approachSubtype == "penalty-Nitsche" || ...
-                    approachSubtype == "Augumented Nitsche" || approachSubtype == "penalty-Nitsche-jump"
-                    
-                    lambda_old = approach.lambda.meaning;        
+                if any(approach.Name == ["Augumented Lagrange", "penalty-Nitsche", "Augumented Nitsche", "penalty-Nitsche-jump"])
+                    lambda_old = approach.lambda.meaning;
                     [~,lambda_next] = approach.AimFunction(Body1,Body2,approach);
-                    approach.lambda.converge = norm(lambda_next-lambda_old)/ max(1,norm(lambda_next)) < tol;                             
-                    approach.lambda.meaning = lambda_next; 
+                    approach.lambda.converge = norm(lambda_next-lambda_old)/ max(1,norm(lambda_next)) < OuterLoopTolerance;
+                    [~, MaxPenetrationNow] = Gapfunc(Body1,Body2);                    
+                    [LargestLambdaChange, PointOfLargestChange] = max(abs(lambda_next - lambda_old));                   
+                    approach.lambda.meaning = lambda_next;
 
                 else
                     approach.lambda.converge = true;
-                end                
+                end              
         end
         Body1 = SaveResults(Body1,ii,"last"); % options: "all", "last", each by (number) 
         Body2 = SaveResults(Body2,ii,"last");

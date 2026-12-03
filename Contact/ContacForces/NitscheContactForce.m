@@ -1,7 +1,7 @@
 function Fc = NitscheContactForce(ContactBody,TargetBody,approach)
     ContactPointfunc = approach.ContactPointfunc;
-    Fcont = zeros(ContactBody.nx,1);
-    Ftarg = zeros(TargetBody.nx,1);
+    Fcont = ZerosLike(ContactBody.nx, ContactBody.u);
+    Ftarg = ZerosLike(TargetBody.nx, TargetBody.u);
     theta = approach.theta;
     [ContactPoints,ContactPointsElements,ContactAreas] = ContactPointfunc(ContactBody);
     numberOfPoints = size(ContactPoints,1);

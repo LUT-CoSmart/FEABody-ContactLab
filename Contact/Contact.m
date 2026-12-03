@@ -7,10 +7,9 @@ function [DofsFunction,Stiffness] = Contact(Body1,Body2,approach,step,Solution)
     if approach.Type ~= "None"
         
         AimFunction = @(Body1,Body2) approach.AimFunction(Body1,Body2,approach);
-        DofsFunction = AimFunction(Body1,Body2);
+        DofsFunction = AimFunction(Body1,Body2);      % contact force (numerical), the same for every option
 
         if step == 1 || Solution == "Newton-Rapson" 
-            
             switch approach.perturbation   
                 case "automatic"
                     DofsFunction_y = @(t,y) AimFunctionWrapper(t,y,Body1,Body2,AimFunction);
@@ -18,6 +17,9 @@ function [DofsFunction,Stiffness] = Contact(Body1,Body2,approach,step,Solution)
     
                 case "incremental"
                     Stiffness = Jacobian(Body1,Body2,AimFunction);
+
+                case "casadi" 
+                    Stiffness = approach.CasadiJacobian(Body1,Body2,approach);
             end
         end    
     end
