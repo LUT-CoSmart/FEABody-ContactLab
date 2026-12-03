@@ -2,7 +2,7 @@ function Gap = GapCalculationFunctionPairs(ContactBody,TargetBody,ContactPointsN
     
     ContactPoints = ContactPointsFunction(ContactBody, ContactPointsName, n);
     m = size(ContactPoints,1);
-    Gap = zeros(m,1); 
+    Gap = ZerosLike(m, ContactBody.u);
     %% TODO: make it over all points simultaneously, working with array or in parallel  
     for ii = 1:m % loop over all contact points
       

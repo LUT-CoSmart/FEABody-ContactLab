@@ -79,7 +79,7 @@ function Result = FindPoint(Body,Point)
 
     index_a = sortedIndices(1);
     index_b = sortedIndices(2);
-    tol = 1e-8; % Tolerance for error margin
+    tol = 1e-6; % Tolerance for error margin
     [~, ~, ~, t_raw] = ProjectToSegment(SurfacePointsNumeric(index_a,:), SurfacePointsNumeric(index_b,:), PointNumeric);
 
     % projection is outside [a,b] -> try the segment on the other side of a

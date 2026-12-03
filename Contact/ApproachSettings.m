@@ -7,11 +7,6 @@ function [approach,backtrack] = ApproachSettings(approachBasis,approachSubtype,C
         backtrack.meaning = backtrackTrue;% staring back track for the best solution to find an equlibrium
     end
 
-    if nargin < 12      % no theta given: skew-symmetric Nitsche
-        theta = -1;
-    end
-    approach.theta = theta;
-
     approach.lambda.meaning = [];
     approach.lambda.imax = 1; % activation maximal iterations for augumemted algorithms 
     approach.perturbation = Perturbation;

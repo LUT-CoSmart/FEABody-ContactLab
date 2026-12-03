@@ -114,7 +114,7 @@ PointsofInterest.n = 1; % number of points per segment (Gauss & LinSpace points)
 % ==============================================================================================================
 
 [ContactPointfunc, Gapfunc, GapfuncPairs]  = ContactPointSetting(PointsofInterest,approachBasis);
-Perturbation = "casadi"; % Options: automatic, incremental, casadi
+Perturbation = "automatic"; % Options: automatic, incremental, casadi
 
 [approach,backtrack] = ApproachSettings(approachBasis,approachSubtype,ContactPointfunc,...
                        GapfuncPairs,Perturbation,PointsofInterest,Body1,Body2,alpha,PenetrationTol);
