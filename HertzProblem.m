@@ -32,10 +32,10 @@ Body1.shift.x = (Body2.Lx-Body1.Lx)/2;
 Body1.shift.y = Body2.Ly - 1e-6;        % the lowest point of the indenter touches the block at x = 0
 
 %#################### Mesh #########################################
-dx1 = 20;
-dy1 = 8;
+dx1 = 20;  
+dy1 = 8;   
 
-dx2 = 40;
+dx2 = 40;  
 dy2 = 10;
 
 Body1.nElems.x = dx1;
